@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Biên tập{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title mb-0"><i class="bi bi-clipboard-check-fill"></i> Dashboard Biên tập viên</h2>
+        <a href="{% url 'kich_hoat_rpa' %}" class="btn btn-warning shadow-sm"><i class="bi bi-robot"></i> Chạy RPA Lấy Tin Tức Ngay</a>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md fade-in-up" style="animation-delay:0ms">
+            <a href="#bai-cho-duyet" class="text-decoration-none">
+                <div class="stat-card warning">
+                    <div class="stat-number">{{ pending_articles|length }}</div>
+                    <div class="stat-label">Chờ duyệt</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md fade-in-up" style="animation-delay:100ms">
+            <a href="#binh-luan-cho" class="text-decoration-none">
+                <div class="stat-card accent">
+                    <div class="stat-number">{{ pending_comments|length }}</div>
+                    <div class="stat-label">Bình luận chờ</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md fade-in-up" style="animation-delay:200ms"><a href="{% url 'bt_chuyen_muc_list' %}"
+                class="text-decoration-none">
+                <div class="stat-card">
+                    <div class="stat-number"><i class="bi bi-grid-3x3-gap"></i></div>
+                    <div class="stat-label">Chuyên mục</div>
+                </div>
+            </a></div>
+        <div class="col-md fade-in-up" style="animation-delay:300ms"><a href="{% url 'bt_binh_luan' %}"
+                class="text-decoration-none">
+                <div class="stat-card">
+                    <div class="stat-number"><i class="bi bi-chat-dots"></i></div>
+                    <div class="stat-label">Bình luận</div>
+                </div>
+            </a></div>
+    </div>
+    <!-- Bài chờ duyệt -->
+    <h4 id="bai-cho-duyet" class="fw-bold mb-3" style="color:var(--text-primary)"><i class="bi bi-hourglass-split"
+            style="color:#fbbf24"></i> Bài viết chờ duyệt</h4>
+    <div class="table-responsive table-custom mb-4 fade-in-up" style="animation-delay:400ms">
+        <table class="table table-hover mb-0" id="sortableTable">
+            <thead style="cursor: pointer;">
+                <tr>
+                    <th onclick="sortTable(0)"># <i class="bi bi-arrow-down-up" style="font-size:0.75rem;opacity:0.5"></i></th>
+                    <th onclick="sortTable(1)">Tiêu đề <i class="bi bi-arrow-down-up" style="font-size:0.75rem;opacity:0.5"></i></th>
+                    <th onclick="sortTable(2)">Phóng viên <i class="bi bi-arrow-down-up" style="font-size:0.75rem;opacity:0.5"></i></th>
+                    <th onclick="sortTable(3)">Chuyên mục <i class="bi bi-arrow-down-up" style="font-size:0.75rem;opacity:0.5"></i></th>
+                    <th onclick="sortTable(4)">Ngày tạo <i class="bi bi-arrow-down-up" style="font-size:0.75rem;opacity:0.5"></i></th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in pending_articles %}
+                <tr>
+                    <td>{{ a.maBaiViet }}</td>
+                    <td class="fw-semibold">{{ a.tieuDe|truncatewords:8 }}</td>
+                    <td style="color:var(--text-secondary)">{{ a.phongVien.hoTen|default:a.phongVien.username }}</td>
+                    <td><span class="cat-badge">{{ a.chuyenMuc.tenChuyenMuc }}</span></td>
+                    <td style="color:var(--text-muted)">{{ a.ngayTao|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'bt_kiem_duyet' a.maBaiViet %}" class="btn btn-sm btn-primary"><i class="bi bi-check2-circle"></i> Duyệt</a>
+                    </td>
+                </tr>
+                {% empty %}<tr>
+                    <td colspan="6" class="text-center py-4" style="color:var(--text-muted)"><i
+                            class="bi bi-check-circle"
+                            style="font-size:1.5rem;display:block;margin-bottom:.3rem;color:var(--success)"></i>Không có
+                        bài viết chờ duyệt.</td>
+                </tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <!-- Bình luận chờ -->
+    <h4 id="binh-luan-cho" class="fw-bold mb-3" style="color:var(--text-primary)"><i class="bi bi-chat-left-text-fill"
+            style="color:#22d3ee"></i> Bình luận chờ kiểm duyệt</h4>
+    {% for c in pending_comments|slice:":10" %}
+    <div class="comment-item d-flex justify-content-between align-items-start fade-in-up"
+        style="animation-delay:{{ forloop.counter0 }}50ms">
+        <div>
+            <span class="comment-author">{{ c.nguoiDung.hoTen|default:c.nguoiDung.username }}</span>
+            <span class="comment-time ms-2">{{ c.thoiGian|date:"d/m/Y H:i" }}</span>
+            <div class="comment-body">{{ c.noiDung|truncatewords:30 }}</div>
+            <small style="color:var(--text-muted)"><i class="bi bi-link-45deg"></i> Bài: {{
+                c.baiViet.tieuDe|truncatewords:8 }}</small>
+        </div>
+        <div class="d-flex gap-1">
+            <a href="{% url 'bt_duyet_binh_luan' c.maBinhLuan %}" class="btn btn-sm btn-success" title="Duyệt"><i
+                    class="bi bi-check-lg"></i></a>
+            <a href="{% url 'bt_tu_choi_binh_luan' c.maBinhLuan %}" class="btn btn-sm btn-danger"
+                onclick="return confirm('Từ chối?')" title="Từ chối"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </div>
+    {% empty %}<p style="color:var(--text-muted)"><i class="bi bi-check-circle" style="color:var(--success)"></i> Không
+        có bình luận chờ.</p>{% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function sortTable(n) {
+  var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+  table = document.getElementById("sortableTable");
+  switching = true;
+  dir = "asc"; 
+  while (switching) {
+    switching = false;
+    rows = table.rows;
+    for (i = 1; i < (rows.length - 1); i++) {
+      shouldSwitch = false;
+      x = rows[i].getElementsByTagName("TD")[n];
+      y = rows[i + 1].getElementsByTagName("TD")[n];
+      
+      // Bỏ qua nếu dòng thông báo "Không có bài viết"
+      if (!x || !y) continue;
+      
+      var xVal = x.textContent.trim();
+      var yVal = y.textContent.trim();
+      
+      if (n === 0) {
+          xVal = parseInt(xVal) || 0;
+          yVal = parseInt(yVal) || 0;
+      } else if (n === 4) {
+          // Format dd/mm/yyyy
+          var partsX = xVal.split('/');
+          var partsY = yVal.split('/');
+          if(partsX.length === 3 && partsY.length === 3) {
+              xVal = new Date(partsX[2], partsX[1] - 1, partsX[0]).getTime();
+              yVal = new Date(partsY[2], partsY[1] - 1, partsY[0]).getTime();
+          }
+      } else {
+          xVal = xVal.toLowerCase();
+          yVal = yVal.toLowerCase();
+      }
+
+      if (dir == "asc") {
+        if (xVal > yVal) {
+          shouldSwitch = true;
+          break;
+        }
+      } else if (dir == "desc") {
+        if (xVal < yVal) {
+          shouldSwitch = true;
+          break;
+        }
+      }
+    }
+    if (shouldSwitch) {
+      rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+      switching = true;
+      switchcount ++;      
+    } else {
+      if (switchcount == 0 && dir == "asc") {
+        dir = "desc";
+        switching = true;
+      }
+    }
+  }
+}
+</script>
+{% endblock %}

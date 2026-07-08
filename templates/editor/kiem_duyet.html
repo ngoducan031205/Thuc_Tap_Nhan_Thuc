@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Kiểm duyệt bài viết{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="section-title"><i class="bi bi-check2-circle"></i> Kiểm duyệt bài viết</h2>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="article-detail fade-in-up">
+                <span class="status-badge status-cho-duyet mb-2 d-inline-block">{{ article.trangThai }}</span>
+                <h3 class="fw-bold" style="color:var(--text-primary);line-height:1.4">{{ article.tieuDe }}</h3>
+                <div class="article-meta mb-3"><i class="bi bi-person-fill"></i> {{ article.phongVien.hoTen|default:article.phongVien.username }} &bull; <i class="bi bi-folder-fill"></i> {{ article.chuyenMuc.tenChuyenMuc }} &bull; <i class="bi bi-calendar3"></i> {{ article.ngayTao|date:"d/m/Y H:i" }}</div>
+                {% if article.tomTat %}<p class="lead" style="color:var(--text-secondary);font-style:italic;border-left:3px solid var(--primary);padding-left:1rem">{{ article.tomTat }}</p>{% endif %}
+                <hr style="border-color:var(--border-glass)">
+                <div class="article-body">{{ article.noiDung|linebreaks }}</div>
+                {% if article.tags.all %}<div class="mt-3 d-flex flex-wrap gap-1">{% for tag in article.tags.all %}<span class="badge bg-light">#{{ tag.tenThe }}</span>{% endfor %}</div>{% endif %}
+                {% if media %}<hr style="border-color:var(--border-glass)"><h5 style="color:var(--text-primary)"><i class="bi bi-paperclip"></i> Media đính kèm:</h5><div class="row g-2">{% for m in media %}<div class="col-md-4">{% if m.loaiFile == 'image' %}<img src="{{ m.duongDan.url }}" class="media-thumb" alt="{{ m.tenFile }}">{% else %}<div class="p-2 rounded" style="background:var(--bg-glass);border:1px solid var(--border-glass);color:var(--text-secondary)"><i class="bi bi-file-earmark"></i> {{ m.tenFile }}</div>{% endif %}</div>{% endfor %}</div>{% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="article-detail fade-in-up" style="animation-delay:200ms">
+                <h5 class="fw-bold mb-3" style="color:var(--text-primary)"><i class="bi bi-gear-fill"></i> Hành động</h5>
+                <form method="post">{% csrf_token %}
+                    <div class="mb-3">
+                        {% for radio in form.hanhDong %}
+                        <div class="form-check mb-2">{{ radio }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3"><label class="form-label fw-semibold">{{ form.ngayXuatBan.label }}</label>{{ form.ngayXuatBan }}</div>
+                    <div class="mb-3"><label class="form-label fw-semibold">{{ form.ghiChu.label }}</label>{{ form.ghiChu }}</div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg"></i> Xác nhận</button>
+                    <a href="{% url 'bt_dashboard' %}" class="btn btn-outline-secondary w-100 mt-2"><i class="bi bi-arrow-left"></i> Quay lại</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

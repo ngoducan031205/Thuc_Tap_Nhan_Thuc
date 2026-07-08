@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Nhật ký hệ thống{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="section-title"><i class="bi bi-journal-text"></i> Nhật ký hệ thống</h2>
+    <div class="table-responsive table-custom fade-in-up">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Thời gian</th><th>Người dùng</th><th>Hành động</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+            <tr><td style="color:var(--text-muted)">{{ log.maLog }}</td><td style="color:var(--text-muted);white-space:nowrap">{{ log.thoiGian|date:"d/m/Y H:i:s" }}</td><td style="color:var(--primary-light)">{{ log.nguoiDung.hoTen|default:log.nguoiDung.username }}</td><td style="color:var(--text-secondary)">{{ log.hanhDong }}</td></tr>
+            {% empty %}<tr><td colspan="4" class="text-center py-4" style="color:var(--text-muted)"><i class="bi bi-journal" style="font-size:1.5rem;display:block;margin-bottom:.3rem;opacity:.4"></i>Chưa có nhật ký.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

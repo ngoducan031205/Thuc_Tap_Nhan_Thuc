@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý người dùng{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="section-title"><i class="bi bi-people-fill"></i> Quản lý người dùng</h2>
+    <div class="table-responsive table-custom fade-in-up">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Tên đăng nhập</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
+            <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.maNguoiDung }}</td><td class="fw-semibold">{{ u.username }}</td><td style="color:var(--text-secondary)">{{ u.hoTen }}</td><td style="color:var(--text-muted)">{{ u.email }}</td>
+                <td><span class="badge bg-{% if u.vaiTro == 'Admin' %}danger{% elif u.vaiTro == 'Biên tập' %}warning{% elif u.vaiTro == 'Phóng viên' %}info{% else %}secondary{% endif %}">{{ u.vaiTro }}</span></td>
+                <td>{% if u.is_active %}<span class="badge bg-success">Hoạt động</span>{% else %}<span class="badge bg-secondary">Vô hiệu</span>{% endif %}</td>
+                <td style="color:var(--text-muted)">{{ u.date_joined|date:"d/m/Y" }}</td>
+                <td><a href="{% url 'admin_nguoi_dung_edit' u.maNguoiDung %}" class="btn btn-sm btn-outline-primary" title="Sửa"><i class="bi bi-pencil"></i></a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

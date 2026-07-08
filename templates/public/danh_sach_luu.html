@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Bài viết đã lưu{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="section-title"><i class="bi bi-bookmark-fill"></i> Bài viết đã lưu</h2>
+    <div class="row g-4">
+        {% for saved in saved_articles %}
+        <div class="col-md-6 col-lg-4 fade-in-up" style="animation-delay:{{ forloop.counter0 }}50ms">
+            <div class="article-card h-100">
+                <div class="article-image-wrapper">
+                    {% if saved.baiViet.anhDaiDien %}
+                    <img src="{{ saved.baiViet.anhDaiDien.url }}" class="article-image" alt="{{ saved.baiViet.tieuDe }}">
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100" style="background:var(--bg-glass)">
+                        <i class="bi bi-image text-muted" style="font-size:2rem"></i>
+                    </div>
+                    {% endif %}
+                    <a href="{% url 'danh_muc' saved.baiViet.chuyenMuc.maChuyenMuc %}" class="cat-badge" style="position:absolute;top:10px;left:10px;z-index:2">{{ saved.baiViet.chuyenMuc.tenChuyenMuc }}</a>
+                </div>
+                <div class="article-content">
+                    <h5 class="article-title"><a href="{% url 'chi_tiet_bai_viet' saved.baiViet.slug %}">{{ saved.baiViet.tieuDe }}</a></h5>
+                    <div class="article-meta">
+                        <i class="bi bi-clock"></i> Đã lưu: {{ saved.thoiGian|date:"d/m/Y H:i" }}
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'luu_bai_viet' saved.baiViet.maBaiViet %}" class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-trash"></i> Bỏ lưu</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info" style="border:none;background:var(--bg-glass);color:var(--text-primary);border-left:4px solid var(--primary)">
+                <i class="bi bi-info-circle-fill"></i> Bạn chưa lưu bài viết nào.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

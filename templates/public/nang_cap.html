@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Nâng cấp Premium{% endblock %}
+
+{% block content %}
+<div class="container py-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center mb-5">
+            <h1 class="display-4 fw-bold" style="background: linear-gradient(45deg, var(--primary-light), var(--accent-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Gói Premium Độc Quyền</h1>
+            <p class="lead text-muted">Trải nghiệm báo chí sạch, không quảng cáo và tiếp cận nội dung chất lượng cao.</p>
+        </div>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card h-100" style="border:2px solid var(--primary-color); border-radius:1rem; overflow:hidden;">
+                <div class="card-header text-center text-white p-4" style="background: linear-gradient(135deg, var(--primary-color), var(--primary-dark))">
+                    <h3 class="mb-0">Gói Tháng</h3>
+                    <div class="display-5 fw-bold mt-2">100.000đ<span class="fs-5 fw-normal">/tháng</span></div>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-unstyled mb-4" style="line-height:2.5">
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i> Không quảng cáo làm phiền</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i> Đọc bài viết Premium độc quyền</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i> Huy hiệu Tài khoản VIP</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i> Ủng hộ Tòa soạn phát triển</li>
+                    </ul>
+                    <a href="{% url 'thanh_toan_vnpay' %}" class="btn btn-lg btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-credit-card-2-front"></i> Thanh toán bằng VNPay
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

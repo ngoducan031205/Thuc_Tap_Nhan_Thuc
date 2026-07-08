@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Phóng viên{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="section-title mb-1"><i class="bi bi-pencil-square"></i> Dashboard Phóng viên</h2>
+            <p class="text-muted mb-0 ms-3" style="font-size:.88rem">Quản lý bài viết của bạn</p>
+        </div>
+        <a href="{% url 'pv_tao_bai_viet' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tạo bài viết mới</a>
+    </div>
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md fade-in-up" style="animation-delay:0ms"><div class="stat-card"><div class="stat-number">{{ stats.total }}</div><div class="stat-label">Tổng bài</div></div></div>
+        <div class="col-6 col-md fade-in-up" style="animation-delay:100ms"><div class="stat-card"><div class="stat-number">{{ stats.draft }}</div><div class="stat-label">Soạn thảo</div></div></div>
+        <div class="col-6 col-md fade-in-up" style="animation-delay:200ms"><div class="stat-card warning"><div class="stat-number">{{ stats.pending }}</div><div class="stat-label">Chờ duyệt</div></div></div>
+        <div class="col-6 col-md fade-in-up" style="animation-delay:300ms"><div class="stat-card success"><div class="stat-number">{{ stats.published }}</div><div class="stat-label">Đã xuất bản</div></div></div>
+        <div class="col-6 col-md fade-in-up" style="animation-delay:400ms"><div class="stat-card"><div class="stat-number">{{ stats.views }}</div><div class="stat-label">Lượt xem</div></div></div>
+    </div>
+    <!-- Article list -->
+    <div class="table-responsive table-custom fade-in-up" style="animation-delay:500ms">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Tiêu đề</th><th>Chuyên mục</th><th>Trạng thái</th><th>Ngày tạo</th><th>Lượt xem</th><th>Thao tác</th></tr></thead>
+            <tbody>
+            {% for a in articles %}
+            <tr>
+                <td>{{ a.maBaiViet }}</td>
+                <td class="fw-semibold">{{ a.tieuDe|truncatewords:10 }}</td>
+                <td><span class="cat-badge">{{ a.chuyenMuc.tenChuyenMuc }}</span></td>
+                <td><span class="status-badge {% if a.trangThai == 'Soạn thảo' %}status-soan-thao{% elif a.trangThai == 'Chờ duyệt' %}status-cho-duyet{% elif a.trangThai == 'Yêu cầu sửa' %}status-yeu-cau-sua{% else %}status-da-xuat-ban{% endif %}">{{ a.trangThai }}</span></td>
+                <td style="color:var(--text-muted)">{{ a.ngayTao|date:"d/m/Y" }}</td>
+                <td style="color:var(--text-muted)">{{ a.luotXem }}</td>
+                <td>
+                    {% if a.trangThai == 'Soạn thảo' or a.trangThai == 'Yêu cầu sửa' %}
+                    <a href="{% url 'pv_sua_bai_viet' a.maBaiViet %}" class="btn btn-sm btn-outline-primary" title="Sửa"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'pv_gui_duyet' a.maBaiViet %}" class="btn btn-sm btn-outline-success" onclick="return confirm('Gửi bài chờ duyệt?')" title="Gửi duyệt"><i class="bi bi-send"></i></a>
+                    {% elif a.trangThai == 'Đã xuất bản' %}
+                    <a href="{% url 'chi_tiet_bai_viet' a.slug %}" class="btn btn-sm btn-outline-info" title="Xem"><i class="bi bi-eye"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="text-center py-5" style="color:var(--text-muted)"><i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:.5rem;opacity:.5"></i>Chưa có bài viết nào. <a href="{% url 'pv_tao_bai_viet' %}">Tạo ngay!</a></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

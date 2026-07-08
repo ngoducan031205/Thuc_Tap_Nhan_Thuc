@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<!-- Featured & Hot Editorial Grid -->
+{% if hot_articles %}
+<div class="container mt-4 mb-5">
+    <div class="row g-4 pb-4">
+        <!-- Main Featured Article Overlay -->
+        {% with main_article=hot_articles.0 %}
+        <div class="col-lg-8">
+            <div class="hero-overlay-card position-relative w-100 shadow-lg" style="border-radius: var(--radius); overflow: hidden; height: 500px; transition: transform 0.3s ease;">
+                {% if main_article.anhDaiDien %}
+                <img src="{{ main_article.anhDaiDien.url }}" alt="{{ main_article.tieuDe }}" class="position-absolute w-100 h-100" style="object-fit: cover; z-index: 1; transition: transform 0.5s ease;">
+                {% endif %}
+                <div class="position-absolute w-100 h-100 overlay-gradient" style="background: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,0.85) 100%); z-index: 2;"></div>
+                <div class="position-absolute bottom-0 start-0 w-100 p-4 p-md-5 d-flex flex-column justify-content-end" style="z-index: 3;">
+                    <div class="d-flex align-items-center mb-3 gap-2">
+                        <a href="{% url 'danh_muc' main_article.chuyenMuc.maChuyenMuc %}" class="badge bg-primary text-decoration-none fs-6">{{ main_article.chuyenMuc.tenChuyenMuc }}</a>
+                    </div>
+                    <h1 class="display-5 fw-bold mb-3" style="font-family: var(--font-heading);"><a href="{% url 'chi_tiet_bai_viet' main_article.slug %}" class="text-decoration-none text-white">{{ main_article.tieuDe }}</a></h1>
+                    <p class="lead text-light d-none d-md-block" style="font-family: var(--font-body); max-width: 800px; color: rgba(255,255,255,0.9) !important;">{{ main_article.tomTat|default:main_article.noiDung|truncatewords:30 }}</p>
+                    <div class="small text-white-50 mt-2" style="font-family: var(--font-sans);">Bởi <strong class="text-white">{{ main_article.phongVien.hoTen|default:main_article.phongVien.username }}</strong> &bull; {{ main_article.ngayXuatBan|date:"d/m/Y" }}</div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+
+        <!-- Side Hot Articles -->
+        <div class="col-lg-4">
+            <div class="editorial-side ps-lg-3 d-flex flex-column h-100 justify-content-between">
+                <h4 class="border-bottom pb-2 mb-4 text-uppercase fs-6" style="border-color: var(--border-glass) !important; color: var(--text-primary); font-family: var(--font-sans); letter-spacing: 1px;">Đọc nhiều hôm nay</h4>
+                <div class="d-flex flex-column gap-4 flex-grow-1">
+                    {% for article in hot_articles|slice:"1:4" %}
+                    <div class="d-flex gap-3 align-items-center">
+                        {% if article.anhDaiDien %}
+                        <div style="width: 110px; height: 110px; overflow: hidden; border-radius: var(--radius-sm);" class="flex-shrink-0 shadow-sm side-thumb-wrapper">
+                            <img src="{{ article.anhDaiDien.url }}" alt="{{ article.tieuDe }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;" class="side-thumb">
+                        </div>
+                        {% endif %}
+                        <div>
+                            <a href="{% url 'danh_muc' article.chuyenMuc.maChuyenMuc %}" class="text-uppercase text-decoration-none small d-block mb-1" style="color:var(--primary); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px;">{{ article.chuyenMuc.tenChuyenMuc }}</a>
+                            <h5 class="mb-0" style="font-size: 1.15rem; line-height: 1.4; font-family: var(--font-heading);"><a href="{% url 'chi_tiet_bai_viet' article.slug %}" class="text-decoration-none article-link" style="color: var(--text-primary); transition: color 0.2s;">{{ article.tieuDe }}</a></h5>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+    <!-- Tin Mới Nhất -->
+    <h2 class="section-title"><i class="bi bi-clock-fill" style="color:#818cf8"></i> Mới Nhất</h2>
+    <div class="row g-4 mb-5">
+        {% for article in latest %}
+        <div class="col-md-4 col-lg-3 fade-in-up" style="animation-delay:{{ forloop.counter0 }}00ms">
+            <div class="article-card h-100">
+                {% if article.anhDaiDien %}
+                <div class="card-img-wrap"><img src="{{ article.anhDaiDien.url }}" alt="{{ article.tieuDe }}" class="card-thumb"></div>
+                {% else %}
+                <div class="card-img-wrap" style="height:200px;background:linear-gradient({% cycle '135deg' '225deg' '315deg' '45deg' %},rgba(99,102,241,.15),rgba(236,72,153,.1));display:flex;align-items:center;justify-content:center">
+                    <i class="bi bi-file-earmark-text" style="font-size:2.5rem;color:rgba(255,255,255,.12)"></i>
+                </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <a href="{% url 'danh_muc' article.chuyenMuc.maChuyenMuc %}" class="cat-badge mb-2">{{ article.chuyenMuc.tenChuyenMuc }}</a>
+                    <h5 class="card-title"><a href="{% url 'chi_tiet_bai_viet' article.slug %}">{{ article.tieuDe }}</a></h5>
+                    <p class="card-text flex-grow-1">{{ article.tomTat|default:article.noiDung|truncatewords:15 }}</p>
+                    <div class="article-meta mt-auto">
+                        <i class="bi bi-calendar3"></i> {{ article.ngayXuatBan|date:"d/m/Y" }}
+                        &bull; <i class="bi bi-eye-fill"></i> {{ article.luotXem }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="alert alert-info"><i class="bi bi-info-circle"></i> Chưa có bài viết nào.</div></div>
+        {% endfor %}
+    </div>
+
+    <!-- Theo chuyên mục -->
+    {% for cat, articles in cat_articles.items %}
+    <h2 class="section-title">{{ cat.tenChuyenMuc }}</h2>
+    <div class="row g-4 mb-5">
+        {% for article in articles %}
+        <div class="col-md-6 col-lg-3">
+            <div class="article-card h-100">
+                {% if article.anhDaiDien %}
+                <div class="card-img-wrap"><img src="{{ article.anhDaiDien.url }}" alt="{{ article.tieuDe }}" class="card-thumb"></div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title"><a href="{% url 'chi_tiet_bai_viet' article.slug %}">{{ article.tieuDe }}</a></h6>
+                    <p class="card-text flex-grow-1">{{ article.tomTat|default:article.noiDung|truncatewords:12 }}</p>
+                    <div class="article-meta mt-auto"><i class="bi bi-eye-fill"></i> {{ article.luotXem }}</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý bình luận{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="section-title"><i class="bi bi-chat-dots-fill"></i> Quản lý bình luận</h2>
+    {% for c in comments %}
+    <div class="comment-item d-flex justify-content-between align-items-start fade-in-up" style="animation-delay:{{ forloop.counter0 }}50ms">
+        <div>
+            <span class="comment-author"><i class="bi bi-person-circle"></i> {{ c.nguoiDung.hoTen|default:c.nguoiDung.username }}</span>
+            <span class="comment-time ms-2">{{ c.thoiGian|date:"d/m/Y H:i" }}</span>
+            {% if c.daKiemDuyet %}<span class="badge bg-success ms-1">Đã duyệt</span>{% else %}<span class="badge bg-warning ms-1">Chờ duyệt</span>{% endif %}
+            <div class="comment-body">{{ c.noiDung }}</div>
+            <small style="color:var(--text-muted)"><i class="bi bi-link-45deg"></i> Bài: <a href="{% url 'chi_tiet_bai_viet' c.baiViet.slug %}">{{ c.baiViet.tieuDe|truncatewords:10 }}</a></small>
+        </div>
+        <div class="d-flex gap-1">
+            {% if not c.daKiemDuyet %}<a href="{% url 'bt_duyet_binh_luan' c.maBinhLuan %}" class="btn btn-sm btn-success" title="Duyệt"><i class="bi bi-check-lg"></i></a>{% endif %}
+            <a href="{% url 'bt_tu_choi_binh_luan' c.maBinhLuan %}" class="btn btn-sm btn-danger" title="Xoá" onclick="return confirm('Xoá bình luận?')"><i class="bi bi-trash"></i></a>
+        </div>
+    </div>
+    {% empty %}<div class="text-center py-5" style="color:var(--text-muted)"><i class="bi bi-chat" style="font-size:2.5rem;display:block;margin-bottom:.5rem;opacity:.4"></i>Không có bình luận nào.</div>{% endfor %}
+</div>
+{% endblock %}

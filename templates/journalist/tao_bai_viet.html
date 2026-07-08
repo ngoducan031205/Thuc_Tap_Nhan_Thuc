@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Tạo bài viết{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="section-title"><i class="bi bi-plus-circle-fill"></i> Tạo bài viết mới</h2>
+    <div class="row"><div class="col-lg-8">
+        <div class="article-detail fade-in-up">
+            <form method="post" enctype="multipart/form-data">{% csrf_token %}
+                {{ form.media }}
+                {% for field in form.visible_fields %}
+                <div class="mb-3"><label class="form-label fw-semibold">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="form-text">{{ field.help_text }}</small>{% endif %}{% for e in field.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}</div>
+                {% endfor %}
+
+                <hr style="border-color:var(--border-glass)">
+                <h5 class="fw-bold" style="color:var(--text-primary)"><i class="bi bi-paperclip"></i> Đính kèm Media</h5>
+                {% for field in media_form.visible_fields %}
+                <div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}</div>
+                {% endfor %}
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save-fill"></i> Lưu nháp</button>
+                    <a href="{% url 'pv_dashboard' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i> Huỷ</a>
+                </div>
+            </form>
+        </div>
+    </div></div>
+</div>
+{% endblock %}
+
